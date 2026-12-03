@@ -1,0 +1,30 @@
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: unavailable-demo-service
+spec:
+  selector:
+    app: unavailable-demo
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: unavailable-demo-ingress
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: unavailable.taxi.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: unavailable-demo-service
+                port:
+                  number: 80

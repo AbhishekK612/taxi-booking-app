@@ -1,0 +1,20 @@
+
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: payment-strip-prefix
+  namespace: default
+spec:
+  stripPrefix:
+    prefixes:
+      - /payment
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: booking-strip-prefix
+  namespace: default
+spec:
+  stripPrefix:
+    prefixes:
+      - /booking

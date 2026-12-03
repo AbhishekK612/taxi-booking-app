@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Create your Taxi Grabber account.">
+    <title>Create account | Taxi Grabber</title>
+    <link rel="icon" href="images/favicon.png">
+    <link rel="stylesheet" href="css/auth.css">
+    <script src="js/api-config-stage1.js" defer></script>
+    <script src="js/auth.js" defer></script>
+</head>
+<body class="auth-page">
+    <header class="auth-header">
+        <a class="brand" href="index.jsp" aria-label="Taxi Grabber home">
+            <img src="images/logo.svg" alt="Taxi Grabber">
+        </a>
+        <nav class="auth-header-nav" aria-label="Account navigation">
+            <a class="back-link" href="index.jsp">Back to home</a>
+            <span>Already a member?</span>
+            <a class="header-action" href="login.html">Sign in</a>
+        </nav>
+    </header>
+
+    <main class="auth-main auth-main-register">
+        <section class="auth-story auth-story-register" aria-labelledby="story-title">
+            <div class="story-content">
+                <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> YOUR CITY. YOUR RIDE.</p>
+                <h1 id="story-title">Every great day<br>starts somewhere.</h1>
+                <p class="story-copy">Create your account and make room for more easy arrivals, spontaneous plans, and journeys worth taking.</p>
+                <div class="story-note">
+                    <span class="story-note-icon" aria-hidden="true">&#10003;</span>
+                    <span>Your next ride starts here.</span>
+                </div>
+            </div>
+            <p class="story-caption">A SEAT IS WAITING <span aria-hidden="true">/</span> TAXI GRABBER</p>
+        </section>
+
+        <section class="auth-card" aria-labelledby="form-title">
+            <div class="form-heading">
+                <p class="eyebrow form-eyebrow">LET'S GET YOU MOVING</p>
+                <h2 id="form-title">Create your account</h2>
+                <p>It only takes a moment to get started.</p>
+            </div>
+
+            <form class="auth-form register-form" id="register-form">
+                <div class="field-grid">
+                    <div class="field-group field-full">
+                        <label for="register-name">Full name</label>
+                        <input id="register-name" name="name" type="text" autocomplete="name" placeholder="Your name" required>
+                    </div>
+                    <div class="field-group field-full">
+                        <label for="register-email">Email address</label>
+                        <input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="field-group field-full">
+                        <label for="register-phone">Phone number <span class="optional-label">Optional</span></label>
+                        <input id="register-phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 (555) 000-0000">
+                    </div>
+                    <div class="field-group">
+                        <label for="register-password">Password</label>
+                        <div class="password-field">
+                            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+                            <button class="password-toggle" type="button" aria-controls="register-password" aria-pressed="false">Show</button>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label for="register-confirm-password">Confirm password</label>
+                        <div class="password-field">
+                            <input id="register-confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again" required>
+                            <button class="password-toggle" type="button" aria-controls="register-confirm-password" aria-pressed="false">Show</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="submit-button" type="submit" disabled>Create account <span aria-hidden="true">&rarr;</span></button>
+                <p class="form-feedback" id="register-feedback" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="auth-notice">
+                <span class="notice-icon" aria-hidden="true">i</span>
+                <p>Account details are sent securely to the Taxi Booking service for authentication.</p>
+            </div>
+
+            <p class="form-switch">Already have an account? <a href="login.html">Sign in</a></p>
+        </section>
+    </main>
+
+    <footer class="auth-footer">
+        <span>&copy; Taxi Grabber</span>
+        <a href="index.jsp">Back to the main site</a>
+    </footer>
+</body>
+</html>

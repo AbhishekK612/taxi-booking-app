@@ -1,0 +1,9 @@
+**/.git
+**/.gitignore
+backend/target
+server/target
+**/.integration-backups
+**/.stage1-backups
+**/tls
+*.log
+.env

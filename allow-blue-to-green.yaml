@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-blue-to-green
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: taxi-app
+      version: blue
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: taxi-app
+              version: green
+      ports:
+        - protocol: TCP
+          port: 8080

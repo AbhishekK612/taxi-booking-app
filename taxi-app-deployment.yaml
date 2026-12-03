@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment  
+metadata:
+  name: taxi-app-deployment
+  labels:
+    app: taxi-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taxi-app
+  template:
+    metadata:
+      labels:
+        app: taxi-app 
+    spec:
+      containers:
+        - name: taxi-app
+          image: 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080

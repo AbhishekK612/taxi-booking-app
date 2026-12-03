@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taxi-recreate-demo
+spec:
+  replicas: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: taxi-recreate-demo
+  template:
+    metadata:
+      labels:
+        app: taxi-recreate-demo
+    spec:
+      containers:
+        - name: taxi-app
+          image: taxi-app:v2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080

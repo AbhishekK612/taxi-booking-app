@@ -1,0 +1,19 @@
+
+spec:
+  tls:
+    - hosts:
+        - taxi.local
+      secretName: taxi-tls-secret
+
+
+  rules:
+    - host: taxi.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: taxi-app-service
+                port:
+                  number: 8080

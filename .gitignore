@@ -78,3 +78,7 @@ build/
 *~
 .project
 .buildpath
+
+/backend/.env
+
+/backend/taxi_booking_recovered_backup.sql

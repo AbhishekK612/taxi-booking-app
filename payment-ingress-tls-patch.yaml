@@ -1,0 +1,6 @@
+
+spec:
+  tls:
+    - hosts:
+        - payment.taxi.local
+      secretName: taxi-tls-secret

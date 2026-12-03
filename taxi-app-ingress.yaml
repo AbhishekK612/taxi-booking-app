@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: taxi-app-ingress
+  
+spec:
+  # Route this Ingress through the Traefik ingress controller.
+  ingressClassName: traefik
+
+  # Match requests sent to taxi.local.
+  rules:
+  - host: taxi.local
+    http:
+      paths:
+        # Forward requests to the taxi service when the URL starts with /.
+        - path: /
+          # Prefix matches this path and all paths below it.
+          pathType: Prefix
+          backend:
+            service:
+              # Kubernetes Service receiving matching requests.
+              name: taxi-app-service
+              port:
+                # Service port that receives the traffic.
+                number: 8080

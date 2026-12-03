@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taxi-green
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: taxi-app
+      version: green
+  template:
+    metadata:
+      labels:
+        app: taxi-app
+        version: green
+    spec:
+      containers:
+        - name: taxi-app
+          image: taxi-app:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080

@@ -1,0 +1,15 @@
+
+apiVersion: traefik.io/v1alpha1
+kind: TraefikService
+metadata:
+  name: taxi-canary-weighted
+  namespace: default
+spec:
+  weighted:
+    services:
+      - name: taxi-stable-service
+        port: 8080
+        weight: 90
+      - name: taxi-canary-service
+        port: 8080
+        weight: 10

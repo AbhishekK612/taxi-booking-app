@@ -47,6 +47,8 @@
                             <li><a href="drivers.html">Drivers</a></li>
                             <li><a href="cars.html">Cars</a></li>
                             <li><a href="garage.html">Garage</a></li>
+                            <li><a href="login.html">Sign in</a></li>
+                            <li><a href="register.html">Create account</a></li>
                       <!--      <li><a href="locations.html">Locations</a></li>
                             <li><a href="#!">Pages</a>
                                 <ul>
@@ -123,7 +125,7 @@
 							</div>
 						</div>
 					</div>
-					<form class="booking-form">
+					<form class="booking-form" id="taxi-booking-form">
 						<div class="row">
 							<div class="col-xs-6 col-sm-2">
 								<fieldset class="car-type">
@@ -509,6 +511,9 @@
 		<script src="js/picker.time.js"></script>
 		<script src="js/uber-google-maps.js"></script>
 		<script src="js/settings.js"></script>
+		<script src="js/api-config-stage1.js"></script>
+		<script src="js/auth.js"></script>
+		<script src="js/booking.js"></script>
 		<!-- Javascripts end -->
 
 	</body>

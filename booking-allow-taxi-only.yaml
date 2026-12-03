@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: booking-allow-taxi-only
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: booking-mock
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: taxi-app
+      ports:
+        - protocol: TCP
+          port: 80

@@ -1,0 +1,6 @@
+
+spec:
+  tls:
+    - hosts:
+        - booking.taxi.local
+      secretName: taxi-tls-secret
