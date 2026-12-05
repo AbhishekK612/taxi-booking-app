@@ -1,4 +1,4 @@
-FROM tomcat:9.0-jdk11-temurin
+FROM tomcat:9.0-jdk21-temurin-noble
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
