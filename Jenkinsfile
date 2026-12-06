@@ -68,12 +68,7 @@ pipeline {
                 '''
             }
         }
-        stage('Failure Test') {
-    steps {
-        echo 'Testing Jenkins failure handling'
-        sh 'exit 1'
-    }
-}
+        
 
        
 
