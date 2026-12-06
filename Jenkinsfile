@@ -70,22 +70,23 @@ pipeline {
         }
 
        
+
 stage('Deploy') {
     steps {
         echo 'Deploying Taxi Booking Application'
 
         sshagent(credentials: ['taxiapp-ssh-key']) {
             sh '''
-                ssh -o StrictHostKeyChecking=yes ec2-user@3.25.187.81 '
+                ssh -o StrictHostKeyChecking=yes ec2-user@3.25.187.81 "
                     aws ecr get-login-password --region ap-southeast-2 |
-                    sudo docker login --username AWS --password-stdin 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com
-
+                    sudo docker login --username AWS --password-stdin 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com &&
                     sudo docker pull 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER}
-                '
+                "
             '''
         }
     }
 }
+
 
     }
 }
