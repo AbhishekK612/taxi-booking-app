@@ -101,5 +101,18 @@ stage('Deploy') {
 
 
     }
+post {
+    always {
+        echo 'Pipeline execution completed'
+    }
+
+    success {
+        echo 'Taxi Booking CI/CD Pipeline SUCCESS'
+    }
+
+    failure {
+        echo 'Taxi Booking CI/CD Pipeline FAILURE'
+    }
+}
 }
 
