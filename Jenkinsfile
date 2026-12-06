@@ -38,21 +38,22 @@ pipeline {
             }
         }
         
+
 stage('SonarQube Analysis') {
     steps {
         echo 'Starting SonarQube Cloud Analysis'
 
         withSonarQubeEnv('SonarCloud') {
             sh '''
-                mvn verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                 -Dsonar.projectKey=AbhishekK612_taxi-booking-app \
                 -Dsonar.organization=abhishekk612 \
-                -Dsonar.host.url=https://sonarcloud.io \
-                -Dsonar.token="$SONAR_AUTH_TOKEN"
+                -Dsonar.host.url=https://sonarcloud.io
             '''
         }
     }
 }
+
 
 
         stage('Docker Build') {
