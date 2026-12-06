@@ -102,6 +102,7 @@ stage('Deploy') {
 
 
     }
+
 post {
     always {
         echo 'Pipeline execution completed'
@@ -109,11 +110,36 @@ post {
 
     success {
         echo 'Taxi Booking CI/CD Pipeline SUCCESS'
+
+        emailext(
+            subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+            body: """
+                <h2>Taxi Booking Deployment Successful</h2>
+                <p><b>Job:</b> ${env.JOB_NAME}</p>
+                <p><b>Build Number:</b> ${env.BUILD_NUMBER}</p>
+                <p><b>Status:</b> SUCCESS</p>
+                <p><b>Build URL:</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
+            """,
+            to: 'YOUR_GMAIL_ADDRESS'
+        )
     }
 
     failure {
         echo 'Taxi Booking CI/CD Pipeline FAILURE'
+
+        emailext(
+            subject: "FAILURE: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+            body: """
+                <h2>Taxi Booking Pipeline Failed</h2>
+                <p><b>Job:</b> ${env.JOB_NAME}</p>
+                <p><b>Build Number:</b> ${env.BUILD_NUMBER}</p>
+                <p><b>Status:</b> FAILURE</p>
+                <p><b>Build URL:</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
+            """,
+            to: 'YOUR_GMAIL_ADDRESS'
+        )
     }
 }
+
 }
 
