@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -9,78 +10,79 @@ pipeline {
                 checkout scm
             }
         }
-	
-	stage('Maven Build') {
-    steps {
-        echo 'Starting Maven Build'
 
-        withEnv([
-            'JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto.x86_64',
-            'PATH+JAVA=/usr/lib/jvm/java-21-amazon-corretto.x86_64/bin'
-        ]) {
-            sh 'java -version'
-            sh 'mvn clean package -DskipTests'
+        stage('Maven Build') {
+            steps {
+                echo 'Starting Maven Build'
+
+                withEnv([
+                    'JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto.x86_64',
+                    'PATH+JAVA=/usr/lib/jvm/java-21-amazon-corretto.x86_64/bin'
+                ]) {
+                    sh 'java -version'
+                    sh 'mvn clean package -DskipTests'
+                }
+            }
         }
-    }
-}
-stage('Unit Test') {
-    steps {
-        echo 'Running Unit Tests'
 
-        withEnv([
-            'JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto.x86_64',
-            'PATH+JAVA=/usr/lib/jvm/java-21-amazon-corretto.x86_64/bin'
-        ]) {
-            sh 'mvn test'
+        stage('Unit Test') {
+            steps {
+                echo 'Running Unit Tests'
+
+                withEnv([
+                    'JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto.x86_64',
+                    'PATH+JAVA=/usr/lib/jvm/java-21-amazon-corretto.x86_64/bin'
+                ]) {
+                    sh 'mvn test'
+                }
+            }
         }
-    }
-}
-stage('Docker Build') {
-    steps {
-        echo 'Building Taxi Booking Docker Image'
 
-        sh """
-            docker build -t 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER} .
-     """
-    }
-}
-stage('ECR Login') {
-    steps {
-        echo 'Authenticating with AWS ECR'
+        stage('Docker Build') {
+            steps {
+                echo 'Building Taxi Booking Docker Image'
 
-        sh '''
-            aws ecr get-login-password --region ap-southeast-2 |
-            docker login --username AWS --password-stdin 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com
-        '''
-    }
-}
-stage('Docker Push') {
-    steps {
-        echo 'Pushing Docker Image to AWS ECR'
+                sh """
+                    docker build -t 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER} .
+                """
+            }
+        }
 
-        sh '''
-            docker push 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER}
-        '''
-    }
-}
+        stage('ECR Login') {
+            steps {
+                echo 'Authenticating with AWS ECR'
 
-
-stage('Deploy') {
-    steps {
-        echo 'Deploying Taxi Booking Application'
-
-        sshagent(credentials: ['taxiapp-ssh-key']) {
-            sh '''
-                ssh -o StrictHostKeyChecking=yes ec2-user@15.135.71.42 '
+                sh '''
                     aws ecr get-login-password --region ap-southeast-2 |
-                    sudo docker login --username AWS --password-stdin 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com
-                '
-            '''
+                    docker login --username AWS --password-stdin 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com
+                '''
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                echo 'Pushing Docker Image to AWS ECR'
+
+                sh '''
+                    docker push 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER}
+                '''
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying Taxi Booking Application'
+
+                sshagent(credentials: ['taxiapp-ssh-key']) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=yes ec2-user@15.135.71.42 '
+                            aws ecr get-login-password --region ap-southeast-2 |
+                            sudo docker login --username AWS --password-stdin 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com
+                        '
+                    '''
+                }
+            }
         }
     }
 }
-}
 
-
-    }
-}
