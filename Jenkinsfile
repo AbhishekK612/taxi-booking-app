@@ -71,6 +71,7 @@ pipeline {
 
        
 
+
 stage('Deploy') {
     steps {
         echo 'Deploying Taxi Booking Application'
@@ -80,12 +81,23 @@ stage('Deploy') {
                 ssh -o StrictHostKeyChecking=yes ec2-user@3.25.187.81 "
                     aws ecr get-login-password --region ap-southeast-2 |
                     sudo docker login --username AWS --password-stdin 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com &&
-                    sudo docker pull 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER}
+                    
+                    sudo docker pull 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER} &&
+                    
+                    sudo docker stop taxi-booking-app || true
+                    sudo docker rm taxi-booking-app || true
+                    
+                    sudo docker run -d \
+                        --name taxi-booking-app \
+                        --restart unless-stopped \
+                        -p 8080:8080 \
+                        441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER}
                 "
             '''
         }
     }
 }
+
 
 
     }
