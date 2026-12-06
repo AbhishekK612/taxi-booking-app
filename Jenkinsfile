@@ -1,110 +1,79 @@
-def imageName = 'stalin.jfrog.io/default-docker-local/valaxy-rtp'
-def registry  = 'https://stalin.jfrog.io'
-def version   = '1.0.3'
-def app
 pipeline {
-    agent {
-       node {
-         label "valaxy"
-      }
-    }
+    agent any
+
     stages {
-        stage('Build') {
-            steps {
-                echo '<--------------- Building --------------->'
-                sh 'printenv'
-                sh 'mvn clean deploy -Dmaven.test.skip=true'
-                echo '<------------- Build completed --------------->'
-            }
-        }
-        stage('Unit Test') {
-            steps {
-                echo '<--------------- Unit Testing started  --------------->'
-                sh 'mvn surefire-report:report'
-                echo '<------------- Unit Testing stopped  --------------->'
-            }
-        }
-        stage('Sonar Analysis') {
-            environment {
-                scannerHome = tool 'SonarQubeScanner'
-            }
-            steps {
-                echo '<--------------- Sonar Analysis Started --------------->'
-                withSonarQubeEnv('SonarQube'){
-                    sh "${scannerHome}/bin/sonar-scanner"
-                }    
-                echo '<--------------- Sonar Analysis Ends --------------->'
-            }    
-        }
-        stage("Quality Gate") {
-            steps {
-                script {
-                  echo '<--------------- Sonar Gate Analysis Started --------------->'
-                    timeout(time: 1, unit: 'HOURS'){
-                       def qg = waitForQualityGate()
-                        if(qg.status !='OK') {
-                            error "Pipeline failed due to quality gate failures: ${qg.status}"
-                        }
-                    }  
-                  echo '<--------------- Sonar Gate Analysis Ends  --------------->'
-                }
-            }
-        }
-        stage("Docker Build") {
-          steps {
-            script {
-               echo '<--------------- Docker Build Started --------------->'
-               app = docker.build(imageName)
-               echo '<--------------- Docker Build Ends --------------->'
-            }
-          }
-        }
 
-        stage("Jar Publish") {
-          steps {
-            script {
-              echo '<--------------- Jar Publish Started --------------->'
-                def server = Artifactory.newServer url:registry+"/artifactory" ,  credentialsId:"artifactorycredentialid"
-                 def properties = "buildid=${env.BUILD_ID},commitid=${GIT_COMMIT}";
-                 def uploadSpec = """{
-                      "files": [
-                        {
-                          "pattern": "jarstaging/(*)",
-                          "target": "default-maven-local/{1}",
-                          "flat": "false",
-                          "props" : "${properties}",
-                          "exclusions": [ "*.sha1", "*.md5"]
-                        }
-                     ]
-                 }"""
-                 def buildInfo = server.upload(uploadSpec)
-                 buildInfo.env.collect()
-                 server.publishBuildInfo(buildInfo)
-              echo '<--------------- Jar Publish Ended --------------->'
+        stage('Checkout') {
+            steps {
+                echo 'Checking out Taxi Booking source code'
+                checkout scm
             }
-          }
         }
-        stage("Docker Publish") {
-          steps {
-            script {
-               echo '<--------------- Docker Publish Started --------------->'
-               docker.withRegistry(registry, 'artifactorycredentialid'){
-                 docker.image(imageName).push(version)
-               }
-               echo '<--------------- Docker Publish Ends --------------->'
-            }
-          }
-        }
+	
+	stage('Maven Build') {
+    steps {
+        echo 'Starting Maven Build'
 
-        stage(" Deploy ") {
-          steps {
-            script {
-               echo '<--------------- Deploy Started --------------->'
-               sh './deploy.sh'
-               echo '<--------------- Deploy Ends --------------->'
-            }
-          }
+        withEnv([
+            'JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto.x86_64',
+            'PATH+JAVA=/usr/lib/jvm/java-21-amazon-corretto.x86_64/bin'
+        ]) {
+            sh 'java -version'
+            sh 'mvn clean package -DskipTests'
         }
+    }
+}
+stage('Unit Test') {
+    steps {
+        echo 'Running Unit Tests'
+
+        withEnv([
+            'JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto.x86_64',
+            'PATH+JAVA=/usr/lib/jvm/java-21-amazon-corretto.x86_64/bin'
+        ]) {
+            sh 'mvn test'
+        }
+    }
+}
+stage('Docker Build') {
+    steps {
+        echo 'Building Taxi Booking Docker Image'
+
+        sh """
+            docker build -t 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER} .
+     """
+    }
+}
+stage('ECR Login') {
+    steps {
+        echo 'Authenticating with AWS ECR'
+
+        sh '''
+            aws ecr get-login-password --region ap-southeast-2 |
+            docker login --username AWS --password-stdin 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com
+        '''
+    }
+}
+stage('Docker Push') {
+    steps {
+        echo 'Pushing Docker Image to AWS ECR'
+
+        sh '''
+            docker push 441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER}
+        '''
+    }
+}
+stage('Deploy') {
+    steps {
+        echo 'Deploying Taxi Booking Application'
+
+        sshagent(credentials: ['taxiapp-ssh-key']) {
+            sh '''
+                ssh -o StrictHostKeyChecking=yes ec2-user@15.135.71.42
+                '''
+        }
+    }
+}
 
     }
- }
+}
