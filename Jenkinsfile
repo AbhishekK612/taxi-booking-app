@@ -120,7 +120,7 @@ post {
                 <p><b>Status:</b> SUCCESS</p>
                 <p><b>Build URL:</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
             """,
-            to: 'YOUR_GMAIL_ADDRESS'
+            to: 'abhiskatageri@gmail.com'
         )
     }
 
@@ -136,7 +136,7 @@ post {
                 <p><b>Status:</b> FAILURE</p>
                 <p><b>Build URL:</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
             """,
-            to: 'YOUR_GMAIL_ADDRESS'
+            to: 'abhiskatageri@gmail.com'
         )
     }
 }
