@@ -53,6 +53,25 @@ stage('SonarQube Analysis') {
         }
     }
 }
+        
+        stage('Quality Gate') {
+            steps {
+                echo 'Waiting for SonarQube Quality Gate result'
+
+                timeout(time: 2, unit: 'MINUTES') {
+                    script {
+                        def qualityGate = waitForQualityGate()
+
+                        echo "SonarQube Quality Gate Status: ${qualityGate.status}"
+
+                        if (qualityGate.status != 'OK') {
+                            error "Pipeline stopped: SonarQube Quality Gate failed!"
+                        }
+                    }
+                }
+            }
+        }
+
 
 
 
