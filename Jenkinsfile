@@ -84,6 +84,22 @@ stage('SonarQube Analysis') {
                 """
             }
         }
+        
+        stage('Trivy Image Scan') {
+            steps {
+                echo 'Scanning Docker Image for Vulnerabilities'
+
+                sh '''
+                    mkdir -p /var/tmp/trivy-tmp
+
+                    TMPDIR=/var/tmp/trivy-tmp trivy image \
+                        --exit-code 1 \
+                        --severity HIGH,CRITICAL \
+                        441618596903.dkr.ecr.ap-southeast-2.amazonaws.com/taxi-booking:${BUILD_NUMBER}
+                '''
+            }
+        }
+
 
         stage('ECR Login') {
             steps {
